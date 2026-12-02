@@ -48,8 +48,8 @@ It uses an extremely fast regex-based AST scanner to detect `"use client"` direc
 
 ## 📄 License
 
-Apache 2.0 © [nff747](https://github.com/nff747)
+Apache 2.0 © [n1khy](https://github.com/n1khy)
 
 ---
 
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by nff747.*
+*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
