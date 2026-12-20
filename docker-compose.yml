@@ -1,0 +1,6 @@
+services:
+  rsc-radar:
+    build: .
+    container_name: rsc-radar-dev
+    volumes:
+      - .:/app
