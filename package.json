@@ -42,5 +42,11 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/n1khy/rsc-radar.git"
-  }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ]
 }
