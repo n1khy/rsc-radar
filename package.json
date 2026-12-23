@@ -2,10 +2,10 @@
   "name": "rsc-radar",
   "version": "0.1.0",
   "description": "Blazingly fast CLI to visualize React Server Component boundaries",
-  "main": "index.js",
+  "main": "./dist/index.js",
   "scripts": {
     "test": "vitest run",
-    "build": "tsup",
+    "build": "tsup && tsc --declaration --emitDeclarationOnly",
     "dev": "tsup --watch"
   },
   "keywords": [],
@@ -19,8 +19,7 @@
     "@swc/core": "^1.16.2",
     "commander": "^15.0.0",
     "fast-glob": "^3.3.3",
-    "picocolors": "^1.1.1",
-    "typescript": "^7.0.2"
+    "picocolors": "^1.1.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
@@ -28,6 +27,7 @@
     "@types/react": "^19.3.0",
     "react": "^19.3.0",
     "tsup": "^8.5.1",
+    "typescript": "^7.0.2",
     "vitest": "^5.0.1"
   },
   "exports": {

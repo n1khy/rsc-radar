@@ -40,36 +40,41 @@ export function parseFile(filePath: string): ParsedFile {
 
   const imports = new Set<string>();
 
-  const stack = [ast];
+  const stack: unknown[] = [ast];
 
   while (stack.length > 0) {
-    const node = stack.pop();
-    if (!node || typeof node !== 'object') continue;
-    
-    if (node.type === 'ImportDeclaration') {
-      imports.add(node.source.value);
-    } else if (node.type === 'ExportAllDeclaration') {
-      imports.add(node.source.value);
-    } else if (node.type === 'ExportNamedDeclaration' && node.source) {
-      imports.add(node.source.value);
+    const raw = stack.pop();
+    if (!raw || typeof raw !== 'object') continue;
+    const node = raw as Record<string, unknown>;
+
+    if (
+      node.type === 'ImportDeclaration' ||
+      node.type === 'ExportAllDeclaration' ||
+      (node.type === 'ExportNamedDeclaration' && node.source)
+    ) {
+      const source = node.source as Record<string, unknown> | undefined;
+      if (source && typeof source.value === 'string') {
+        imports.add(source.value);
+      }
     } else if (node.type === 'CallExpression') {
-      if (node.callee && node.callee.type === 'Import') {
-        if (node.arguments && node.arguments.length > 0) {
-          const arg = node.arguments[0].expression;
-          if (arg && arg.type === 'StringLiteral') {
-            imports.add(arg.value);
-          }
+      const callee = node.callee as Record<string, unknown> | undefined;
+      const args = node.arguments as Array<Record<string, unknown>> | undefined;
+      if (callee && callee.type === 'Import' && Array.isArray(args) && args.length > 0) {
+        const arg = args[0]?.expression as Record<string, unknown> | undefined;
+        if (arg && arg.type === 'StringLiteral' && typeof arg.value === 'string') {
+          imports.add(arg.value);
         }
       }
     }
-    
+
     for (const key in node) {
-      if (Array.isArray(node[key])) {
-        for (let i = node[key].length - 1; i >= 0; i--) {
-          stack.push(node[key][i]);
+      const val = node[key];
+      if (Array.isArray(val)) {
+        for (let i = val.length - 1; i >= 0; i--) {
+          stack.push(val[i]);
         }
-      } else if (typeof node[key] === 'object') {
-        stack.push(node[key]);
+      } else if (val && typeof val === 'object') {
+        stack.push(val);
       }
     }
   }

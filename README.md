@@ -1,12 +1,12 @@
-# rsc-radar 📡
+# rsc-radar
 
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
+CLI and programmatic analyzer to visualize React Server Component boundaries and client-side cascades in Next.js App Router projects.
 
-> Blazingly fast CLI to visualize React Server Component boundaries and hunt down client-side cascades in Next.js apps.
+`rsc-radar` parses TypeScript/JSX files with [`@swc/core`](https://swc.rs/), detects top-level `"use client"` directives, traces static and dynamic imports (plus re-exports), and prints a dependency tree showing where server/client boundaries begin and cascade.
 
-The React/Next.js ecosystem struggles with **Accidental Client-Side Cascades**. A developer imports a `"use client"` component too high up in the component tree, and suddenly the entire subtree becomes client-side rendered, bloating the JavaScript bundle and ruining performance.
+## Requirements
 
-`rsc-radar` statically analyzes your project and draws a dependency tree in your terminal, highlighting exactly where the Server/Client boundaries lie so you can prevent bundle bloat.
+- Node.js `>=20`
 
 ## Installation
 
@@ -14,21 +14,31 @@ The React/Next.js ecosystem struggles with **Accidental Client-Side Cascades**. 
 npm install -g rsc-radar
 ```
 
-## Usage
+## CLI Usage
 
-Run it directly via `npx` in your Next.js project directory:
-
-```bash
-npx rsc-radar
+```text
+rsc-radar [directory] [options]
 ```
 
-Or specify a custom entry point:
+- `directory`: Directory to scan (defaults to `.`)
+- `-e, --entry <path>`: Custom entry point relative to `directory` (e.g. `app/page.tsx`)
+- `-V, --version`: Print version
+- `-h, --help`: Show help
+
+When `-e` is omitted, `rsc-radar` scans `app/` for `**/page.tsx`, `**/layout.tsx`, `**/page.jsx`, and `**/layout.jsx`.
 
 ```bash
+# Scan the current Next.js project
+npx rsc-radar
+
+# Scan a specific directory
+npx rsc-radar ./my-app
+
+# Start from a single entry point
 npx rsc-radar -e app/(dashboard)/layout.tsx
 ```
 
-## Example Output
+### Example Output
 
 ```text
 app/layout.tsx (Server)
@@ -43,13 +53,31 @@ Client-side: 3 (75.0%)
 "use client" Boundaries: 1
 ```
 
-## How it Works
-It uses an extremely fast regex-based AST scanner to detect `"use client"` directives and traces module imports starting from your `app/**/page.tsx` and `layout.tsx` files. It handles `@/` path aliases out of the box.
+## Programmatic API
 
-## 📄 License
+```ts
+import { runAnalyzer } from 'rsc-radar';
 
-Apache 2.0 © [n1khy](https://github.com/n1khy)
+runAnalyzer('./my-app');
+runAnalyzer('./my-app', 'app/page.tsx');
+```
 
----
+- `runAnalyzer(dir: string, entry?: string): void` — builds the dependency graph for the discovered entry points (or the single `entry` path) and prints the rendered tree and summary stats to stdout.
 
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+## How It Works
+
+1. Parses each reachable file with `@swc/core` (`typescript` + `tsx`, `es2022`).
+2. Checks leading top-level expression statements for the `"use client"` directive.
+3. Collects `import ...`, `export * from ...`, `export { ... } from ...`, and string-literal `import(...)` specifiers.
+4. Resolves relative imports and `@/` path aliases (mapped to `<dir>/`) across `.tsx`, `.ts`, `.jsx`, `.js`, and `index.*` files. External packages are ignored.
+
+## Development
+
+```bash
+npm test   # run vitest suite
+npm run build   # bundle with tsup and emit .d.ts declarations via tsc
+```
+
+## License
+
+Apache-2.0 © [Lunar Paradox](https://lunarparadox.com) / [n1khy](https://github.com/n1khy)
