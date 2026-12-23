@@ -48,5 +48,8 @@
     "LICENSE",
     "NOTICE",
     "README.md"
-  ]
+  ],
+  "engines": {
+    "node": ">=20"
+  }
 }
